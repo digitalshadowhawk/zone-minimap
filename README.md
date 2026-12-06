@@ -13,6 +13,7 @@ Ships with a configuration for **Arudora Isle** (*Bastion of Blasphemies*).
 - A **zone** is a rectangle, ellipse, polygon, multipolygon (pieces and holes) or `any` (catch-all), plus the scenes and levels it applies to and a priority. A segment can have any number of zones.
 - When the tracked token moves, the module takes the zones for the current scene and the token's level, finds the ones containing the token's center, and shows the segment of the highest-priority one. Ties go to the smaller zone. If no zone matches, the scene entry's own segment (if it has one) is shown.
 - If the token is in a gap (a wall or doorway) that nothing covers, the previous segment stays up.
+- On a scene that also has a bundled configuration, your Regions are layered on top of it: they're checked first, and the bundled configuration applies anywhere none of them does. To replace a bundled setup entirely, add one big low-priority Region covering the whole map.
 
 This handles the awkward cases:
 

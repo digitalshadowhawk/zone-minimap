@@ -149,10 +149,14 @@ export function setSceneMapProvider(fn) {
  */
 export function matchScene(scene) {
     if (!scene) return null;
+    const own = sceneMapProvider?.(scene) ?? null;
+    const base = matchBundled(scene);
+    if (!own) return base;
+    if (!base) return { map: own, sceneKey: Object.keys(own.scenes)[0] };
+    return { map: layerMaps(own, base.map), sceneKey: base.sceneKey };
+}
 
-    const own = sceneMapProvider?.(scene);
-    if (own) return { map: own, sceneKey: Object.keys(own.scenes)[0] };
-
+function matchBundled(scene) {
     const flagged = scene.getFlag?.(MODULE_ID, "map") ?? scene.flags?.[MODULE_ID]?.map;
     if (typeof flagged === "string" && flagged) {
         const [mapId, key] = flagged.split("/");
@@ -176,6 +180,25 @@ export function matchScene(scene) {
         }
     }
     return null;
+}
+
+const layered = new WeakMap();
+
+function layerMaps(own, base) {
+    let byBase = layered.get(own);
+    if (!byBase) layered.set(own, (byBase = new WeakMap()));
+    let map = byBase.get(base);
+    if (!map) {
+        map = {
+            id: `${own.id}+${base.id}`,
+            label: base.label,
+            scenes: base.scenes,
+            segments: { ...base.segments, ...own.segments },
+            zones: [...own.zones, ...base.zones],
+        };
+        byBase.set(base, map);
+    }
+    return map;
 }
 
 export function getMapForScene(scene) {

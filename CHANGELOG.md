@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0
+New Features
+- Region behavior functionality that allows minimap sections to be configured in-game
+- layered configs -- configurations that are shipped with the module will display for matching scenes, but GM-configured regions will override
+
 ## 0.0.1
 New Features
 - Minimap HUD showing which section of a configured map the tracked token is in
