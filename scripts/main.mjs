@@ -1,11 +1,11 @@
 import { MODULE_ID } from "./constants.mjs";
 import { getMap, getMapForScene, listMaps, matchScene, registerMap, resolvePoint, resolveSegment } from "./resolver.mjs";
 import { MinimapHUD } from "./hud.mjs";
+import { exportSceneConfig, getSceneMap, invalidateScene, registerBehaviorType } from "./region-zones.mjs";
 import bundledMaps from "./maps/index.mjs";
 
 const hud = new MinimapHUD();
 
-/** The last resolved segment, kept while the token stands in a gap between zones. */
 let last = { sceneId: null, tokenId: null, segment: null };
 let hiddenByKeybind = false;
 
@@ -17,6 +17,7 @@ const POSITION_KEYS = ["x", "y", "level", "width", "height"];
 
 Hooks.once("init", () => {
     registerSettings();
+    registerBehaviorType();
 
     game.keybindings.register(MODULE_ID, "toggle", {
         name: `${MODULE_ID}.keybindings.toggle.name`,
@@ -48,6 +49,8 @@ Hooks.once("ready", () => {
         resolveSegment,
         resolvePoint,
         refresh,
+        getSceneMap,
+        exportSceneConfig,
     };
     const module = game.modules.get(MODULE_ID);
     if (module) module.api = api;
@@ -127,7 +130,15 @@ Hooks.on("deleteToken", (doc) => {
     if (doc.parent === canvas.scene) refresh();
 });
 
-// The player's assigned character can change mid-session.
+function onRegionChange(sceneId) {
+    invalidateScene(sceneId);
+    if (sceneId === canvas.scene?.id) refresh();
+}
+for (const action of ["create", "update", "delete"]) {
+    Hooks.on(`${action}Region`, (region) => onRegionChange(region.parent?.id));
+    Hooks.on(`${action}RegionBehavior`, (behavior) => onRegionChange(behavior.parent?.parent?.id));
+}
+
 Hooks.on("updateUser", (user, changes) => {
     if (user.isSelf && "character" in changes) refresh();
 });
@@ -160,7 +171,7 @@ function refresh({ tokenId, position } = {}) {
     }
 
     const useOverride = position && tokenId === token.id;
-    let segment = resolveSegment(map, scene, token, useOverride ? position : undefined);
+    let segment = resolveSegment(map, scene, token, useOverride ? position : undefined, match.sceneKey);
     if (!segment && last.sceneId === scene.id && last.tokenId === token.id) segment = last.segment;
     last = { sceneId: scene.id, tokenId: token.id, segment };
 

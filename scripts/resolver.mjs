@@ -15,6 +15,16 @@ const DEFAULT_SCENE_KEY = "default";
  * @returns {object|null}
  */
 export function registerMap(config) {
+    const map = buildMap(config);
+    if (map) maps.set(map.id, map);
+    return map;
+}
+
+/**
+ * @param {object} config
+ * @returns {object|null}
+ */
+export function buildMap(config) {
     if (!config || typeof config.id !== "string" || !config.id) {
         warn("registerMap: config needs a string id", config);
         return null;
@@ -26,11 +36,11 @@ export function registerMap(config) {
 
     const segments = {};
     for (const [id, seg] of Object.entries(config.segments)) {
-        if (!seg?.image) {
+        if (!seg?.image && !seg?.src) {
             warn(`registerMap(${config.id}): segment "${id}" has no image; skipped`);
             continue;
         }
-        segments[id] = { id, label: seg.label ?? id, src: resolveAssetPath(seg.image) };
+        segments[id] = { id, label: seg.label ?? id, src: seg.src ?? resolveAssetPath(seg.image) };
     }
 
     const scenes = normalizeScenes(config, segments);
@@ -41,15 +51,13 @@ export function registerMap(config) {
         .filter(Boolean)
         .sort((a, b) => b.priority - a.priority || a.area - b.area || a.index - b.index);
 
-    const map = {
+    return {
         id: config.id,
         label: config.label ?? config.id,
         scenes,
         segments,
         zones,
     };
-    maps.set(map.id, map);
-    return map;
 }
 
 export function getMap(id) {
@@ -128,10 +136,22 @@ function resolveAssetPath(path) {
 /* -------------------------------------------- */
 
 /**
+ * @type {((scene: object) => object|null)|null}
+ */
+let sceneMapProvider = null;
+
+export function setSceneMapProvider(fn) {
+    sceneMapProvider = fn;
+}
+
+/**
  * @returns {{ map: object, sceneKey: string }|null}
  */
 export function matchScene(scene) {
     if (!scene) return null;
+
+    const own = sceneMapProvider?.(scene);
+    if (own) return { map: own, sceneKey: Object.keys(own.scenes)[0] };
 
     const flagged = scene.getFlag?.(MODULE_ID, "map") ?? scene.flags?.[MODULE_ID]?.map;
     if (typeof flagged === "string" && flagged) {

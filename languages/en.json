@@ -34,6 +34,33 @@
         "name": "Toggle Minimap",
         "hint": "Show or hide the minimap HUD until you press it again."
       }
+    },
+    "behavior": {
+      "FIELDS": {
+        "image": {
+          "label": "Minimap Image",
+          "hint": "The image the minimap shows while a token is in this Region. Regions that pick the same image are one section."
+        },
+        "label": {
+          "label": "Section Name",
+          "hint": "Shown under the minimap. Leave blank to use the Region's name."
+        },
+        "priority": {
+          "label": "Priority",
+          "hint": "Where Regions overlap on the same level, the higher priority wins. Use a low priority for a catch-all Region under more specific ones."
+        }
+      }
+    },
+    "export": {
+      "empty": "This scene has no Minimap Zone behaviors to export.",
+      "copied": "Minimap config copied to the clipboard (also logged to the console)."
+    }
+  },
+  "TYPES": {
+    "RegionBehavior": {
+      "zone-minimap": {
+        "zone": "Minimap Zone"
+      }
     }
   }
 }

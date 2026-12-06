@@ -56,7 +56,7 @@ export class MinimapHUD {
     }
 
     load(map) {
-        if (!this.element || this.#mapId === map.id) return;
+        if (!this.element || this.#map === map) return;
         this.#mapId = map.id;
         this.#map = map;
         this.#segment = null;
