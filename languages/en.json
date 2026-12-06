@@ -1,0 +1,39 @@
+{
+  "zone-minimap": {
+    "settings": {
+      "enabled": {
+        "name": "Show Minimap",
+        "hint": "Show the minimap HUD on scenes that have a minimap configured."
+      },
+      "corner": {
+        "name": "Minimap Position",
+        "hint": "Where the minimap sits: next to the scene navigation, or in a corner of the play area.",
+        "choices": {
+          "scene-nav": "Next to scene navigation",
+          "top-right": "Top right",
+          "top-left": "Top left",
+          "bottom-right": "Bottom right",
+          "bottom-left": "Bottom left"
+        }
+      },
+      "size": {
+        "name": "Minimap Size",
+        "hint": "Length of the minimap's longer side in pixels. The other side follows the current image's shape."
+      },
+      "opacity": {
+        "name": "Minimap Opacity",
+        "hint": "How opaque the minimap is."
+      },
+      "showLabel": {
+        "name": "Show Section Name",
+        "hint": "Show the current section's name under the minimap."
+      }
+    },
+    "keybindings": {
+      "toggle": {
+        "name": "Toggle Minimap",
+        "hint": "Show or hide the minimap HUD until you press it again."
+      }
+    }
+  }
+}
