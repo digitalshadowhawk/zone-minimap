@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.1
 New Features
 - Minimap HUD showing which section of a configured map the tracked token is in
 - Level-aware zones (rectangle, ellipse, polygon, multipolygon with holes, catch-all) with priorities, defined in code
